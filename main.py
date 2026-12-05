@@ -23,31 +23,6 @@ LINE = (
 )
 
 
-def pick_output_dir():
-    """Return a writable output directory.
-
-    The grader sets $MAKEFUN_OUTPUT_DIR; /output is the documented
-    default; a local output/ folder is the last resort for a dev run.
-    """
-    wanted = []
-    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if env_dir:
-        wanted.append(env_dir)
-    wanted.append("/output")
-    wanted.append("output")
-    for folder in wanted:
-        try:
-            os.makedirs(folder, exist_ok=True)
-            probe = os.path.join(folder, ".write-test")
-            with open(probe, "w", encoding="utf-8") as handle:
-                handle.write("ok")
-            os.remove(probe)
-            return folder
-        except OSError:
-            continue
-    raise OSError("no writable output directory found")
-
-
 def main():
     text = LINE.strip()
     if not 1 <= len(text) <= 140:
@@ -63,8 +38,11 @@ def main():
     if "button" not in lowered or "rinse" not in lowered:
         raise ValueError("entry names no rice-cooker-specific detail")
 
-    folder = pick_output_dir()
-    target = os.path.join(folder, "entry.txt")
+    # The entry goes to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output),
+    # the only place this program ever writes.
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    target = os.path.join(out_dir, "entry.txt")
     with open(target, "w", encoding="utf-8") as handle:
         handle.write(text + "\n")
 
